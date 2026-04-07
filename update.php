@@ -1,16 +1,15 @@
 <?php
 include 'db.php';
 
-
+// 1️⃣ Load employee data
 if (isset($_GET['name'])) {
-    $name = $_GET['name'];
+    $original_name = $_GET['name'];
 
-    $result = $conn->query("SELECT * FROM employee WHERE name = '$name'");
-
+    $result = $conn->query("SELECT * FROM employee WHERE name = '$original_name' LIMIT 1");
     if ($result && $result->num_rows > 0) {
         $employee = $result->fetch_assoc();
     } else {
-        echo "No record found for this employee.";
+        echo "No employee found.";
         exit();
     }
 } else {
@@ -18,21 +17,23 @@ if (isset($_GET['name'])) {
     exit();
 }
 
-
+// 2️⃣ Handle update
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-
-    $original_name = $_POST['original_name']; 
-    $name = $_POST['name']; 
+    $original_name = $_POST['original_name']; // hidden input
+    $name = $_POST['name'];
     $position = $_POST['position'];
     $salaryperday = $_POST['salaryperday'];
     $date = $_POST['date'];
+    $salary = $salaryperday * $date;
 
     $sql = "UPDATE employee 
-            SET name='$name', 
-                position='$position', 
-                salaryperday='$salaryperday', 
-                date='$date' 
-            WHERE name='$original_name'"; 
+            SET name='$name',
+                position='$position',
+                salaryperday='$salaryperday',
+                date='$date',
+                salary='$salary'
+            WHERE name='$original_name' 
+            LIMIT 1"; // only update the first matching row
 
     if ($conn->query($sql) === TRUE) {
         header("Location: read.php");
@@ -43,17 +44,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 }
 ?>
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Update Employee</title>
-</head>
-<body>
-
 <h2>Update Employee</h2>
-
 <form method="POST">
-    <!-- Preserve original name -->
+    <!-- hidden field stores the original name -->
     <input type="hidden" name="original_name" value="<?php echo $employee['name']; ?>">
 
     Name:<br>
@@ -68,8 +61,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     Days:<br>
     <input type="number" name="date" value="<?php echo $employee['date']; ?>" required><br><br>
 
-    <input type="submit" value="Update">
+    <input type="submit" value="Update Employee">
 </form>
-
-</body>
-</html>
